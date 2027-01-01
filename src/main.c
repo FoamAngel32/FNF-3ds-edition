@@ -26,13 +26,6 @@ C2D_Image images[128];
 // static C2D_Text texts[9];
 // static C2D_TextBuf printer_text_buf;
 // static C2D_Text printer_text;
-Note *notes = NULL;
-Event *events = NULL;
-u32 note_count;
-u32 event_count;
-float bpm;
-float scrollSpeed;
-u16 freeplay_song_rating;
 u8 end;
 int state;
 touchPosition touch;
@@ -70,32 +63,16 @@ int main(void)
     // top_target = C2D_CreateScreenTarget(GFX_TOP, GFX_LEFT);
     bottom_target = C2D_CreateScreenTarget(GFX_BOTTOM, GFX_LEFT);
 
-
     consoleInit(GFX_TOP, NULL);
-    // touched = false;
-    if(!load_vorbis("romfs:/music/songs/darnell.ogg", 0)){
-        printf("ERROR WHILE LOADING VORBIS!!");
-        while (aptMainLoop())
-            gspWaitForVBlank();
-    }
-    // load_song_meta_data("romfs:/data/tutorial/metadata.bin");
-    if(!load_chart("romfs:/data/songs/darnell/darnell-hard.bin"))
+    u8 result = load_song("darnell", "hard");
+    if(result != 0)
     {
-        printf("ERROR WHILE LOADING CHART!!");
-        while (aptMainLoop())
+        printf("ERROR WHILE LOADING!! CODE: %d", result);
+        while(aptMainLoop())
             gspWaitForVBlank();
     }
-    if(!load_events("romfs:/data/songs/darnell/events.bin"))
-    {
-        printf("ERROR WHILE LOADING EVENTS!!");
-        while (aptMainLoop())
-            gspWaitForVBlank();
-    }
-    // printf("%f, %d, %f\n", scrollSpeed, note_count, notes[0][0]);
-    // printf("%d ", R_SUCCEEDED(result));
-    // printf("%d\n", is_new_3ds);
+
     func_state_init[STATE_PLAY]();
-    gspWaitForVBlank();
     while (aptMainLoop() && !end)
     {
         hidScanInput();

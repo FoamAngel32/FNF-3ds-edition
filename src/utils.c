@@ -3,10 +3,11 @@
 #include <malloc.h>
 #include <math.h>
 #include "general.h"
+#include "vorbis.h"
 const char chart_header[] = "EMBEDDEDFNFCHART";
 const char events_header[] = "EMBEDDEDFNFEVENT";
-const char metadata_header[] = "EMBEDDEDFNFMETAD";
-const char characters_header[] = "EMBEDDEDFNFCHARA";
+const char metadata_header[] = "EMBEDDEDFNFMDATA";
+const char character_header[] = "EMBEDDEDFNFCHARA";
 const char stage_header[] = "EMBEDDEDFNFSTAGE";
 
 bool held_area(int x, int y, int width, int height)
@@ -123,3 +124,54 @@ bool load_events(char *restrict song_path)
     fclose(fh);
     return true;
 }
+
+bool load_character(char *restrict path, u8 chara)
+{
+    u16 temp0;
+    char magic[16];
+    FILE *fh = fopen(path, "rb");
+    if (!fh)
+        return false;
+        
+    fread(magic, 1, 16, fh);
+    if (memcmp(magic, character_header, 16) != 0)
+    {
+        fclose(fh);
+        return false;
+    }
+    characters[chara].flags = fgetc(fh);
+    if(sprite_sheets[3])
+        C2D_SpriteSheetFree(sprite_sheets[3]);
+    fread(&temp0, 1, 2, fh);
+    char icon_name[128];
+    fread(&icon_name, 1, temp0, fh);
+    icon_name[temp0] = '\0';
+    char temp_path[512];
+    snprintf(temp_path, sizeof(temp_path), "romfs:/gfx/icon-%s.t3x", icon_name);
+    sprite_sheets[3+chara] = C2D_SpriteSheetLoad(temp_path);
+    chara_icons[chara][0] = C2D_SpriteSheetGetImage(sprite_sheets[3+chara], 0);
+    chara_icons[chara][1] = C2D_SpriteSheetGetImage(sprite_sheets[3+chara], 1);
+    fclose(fh);
+    return true;
+}
+u8 load_song(char *restrict name, char *restrict difficulty)
+{
+    char temp_path[512];
+    snprintf(temp_path, sizeof(temp_path), "romfs:/music/songs/%s.ogg", name);
+    if(!load_vorbis(temp_path, 0))
+        return 1;
+    
+    snprintf(temp_path, sizeof(temp_path), "romfs:/data/songs/%s/chart-%s.bin", name, difficulty);
+    if(!load_chart(temp_path))
+        return 2;
+
+    snprintf(temp_path, sizeof(temp_path), "romfs:/data/songs/%s/events.bin", name);
+    if(!load_events(temp_path))
+        return 3;
+
+    // snprintf(temp_path, sizeof(temp_path), "romfs:/data/songs/%s/metadata.bin", name);
+    // char magic[16];
+    // FILE *fh = fopen(path, "rb");
+    printf("%d\n", load_character("romfs:/data/characters/pico-playable.bin", 0));
+    return 0;
+} 

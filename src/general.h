@@ -35,6 +35,8 @@ extern u32 keyHeld, keyDown, keyUp;
 extern touchPosition touch;
 extern int state;
 extern float bpm;
+extern Character characters[3];
+extern C2D_Image chara_icons[2][2];
 
 extern StateFunction func_state_init[TOTAL_STATE];
 extern StateFunction func_state_update[TOTAL_STATE];

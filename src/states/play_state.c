@@ -3,9 +3,18 @@
 #include "../utils.h"
 #include "../vorbis.h"
 #include "../animation.h"
+#include "../song.h"
 const double ticks_per_ms = SYSCLOCK_ARM11 / 1000.0;
+Character characters[3];
+C2D_Image chara_icons[2][2];
 unsigned char game_paused;
 double time_ms;
+Note *notes = NULL;
+Event *events = NULL;
+u32 note_count;
+u32 event_count;
+float bpm;
+float scrollSpeed;
 u8 music_hit_req_0;
 u8 music_hit_req_1;
 u8 music_hit_req_2;
@@ -383,6 +392,7 @@ void update_PlayState(void)
     C2D_DrawRectSolid(16, 10, 0, 285, 9, black);
     C2D_DrawRectSolid(20, 12, 0, red_len, 5, red);
     C2D_DrawRectSolid(20 + red_len, 12, 0, 279 * (display_health+1) / 2.0f, 5, green);
+    C2D_DrawImageAt(chara_icons[0][0], 16 + red_len, 2, 0, NULL, 1.0f, 1.0f);
     // C2D_DrawImageAt(images[26], 13, 10, 0, NULL, 1.0f, 1.0f);
     C3D_FrameEnd(0);
     if(current_event_idx < event_count && time_ms >= events[current_event_idx].time)
